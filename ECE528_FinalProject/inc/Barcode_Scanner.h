@@ -21,8 +21,9 @@
  *  - Nokia5110 LCD (SPI)
  *  - DC Motors (GPIO + PWM)
  *
- * @author Aaron Nanas
+ * @note derived from Aaron Nanas
  *
+ * @author Dominic Sanqui
  */
 
 
@@ -66,29 +67,30 @@
 #define BUFFER_LENGTH 64
 
 /**
- * @brief
+ * @brief Configures the EUSCI_A2 module to use UART mode
  *
- * @param
+ * @param N/A
  *
- * @return
+ * @return N/A
  */
 void Barcode_Scanner_Init();
 
 /**
- * @brief
+ * @brief EUSCI_A2 module will wait and return the contents of the RXBUF register when called
  *
- * @param
+ * @param N/A
  *
- * @return
+ * @return Contents of RXBUF
  */
 uint8_t Barcode_Scanner_InChar();
 
 /**
- * @brief
+ * @brief EUSCI_A2 module waits until it is ready to transmit data then transmits the data
+ * written into the TXBUF register
  *
- * @param
+ * @param data - Data that needs to be written into the TXBUF register
  *
- * @return
+ * @return N/A
  */
 void Barcode_Scanner_OutChar(uint8_t data);
 
@@ -99,6 +101,8 @@ void Barcode_Scanner_OutChar(uint8_t data);
  * the UART Receive Buffer (UCAxRXBUF) until a carriage return (CR) character is encountered.
  * The characters are stored in the provided buffer (buffer_pointer) up to the specified maximum length (buffer_size).
  * The function supports backspace (BS) character for deleting characters from the buffer.
+ *
+ * The barcode scanner packets begins with the ! character and ends with the , character
  *
  * @param buffer_pointer Pointer to the buffer where the received characters will be stored.
  * @param buffer_size Maximum length of the buffer.
@@ -119,9 +123,6 @@ int Barcode_Scanner_Read(char *buffer_pointer, uint16_t buffer_size);
  * @return Returns 0x01 if the string is in the buffer. Otherwise, returns 0x00.
  */
 uint8_t Check_Barcode_Scanner_Command(char Barcode_Scanner_Buffer[], char *command_string);
-
-
-void Populate_Direction_Buffer(uint8_t *uint8_buffer_direction, uint8_t uint8_direction);
 
 
 #endif /* INC_BARCODE_SCANNER_H_ */

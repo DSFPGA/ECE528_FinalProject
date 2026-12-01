@@ -21,8 +21,9 @@
  *  - Nokia5110 LCD (SPI)
  *  - DC Motors (GPIO + PWM)
  *
- * @author Aaron Nanas
+ * @note derived from Aaron Nanas
  *
+ * @author Dominic Sanqui
  */
 
 #include "../inc/Barcode_Scanner.h"
@@ -163,49 +164,6 @@ int Barcode_Scanner_Read(char *buffer_pointer, uint16_t buffer_size)
 
     return string_size;
 }
-
-/* Original Version
-int Barcode_Scanner_Read(char *buffer_pointer, uint16_t buffer_size)
-{
-    int length = 0;
-    int string_size = 0;
-
-    // Read the last received data from the UART Receive Buffer
-    char character = Barcode_Scanner_InChar();
-
-    // Check if the received character is a carriage return. Otherwise,
-    // if it is a valid character, then store it in Barcode_Scanner_Buffer.
-    // For each valid character, increment the string_size variable which will
-    // indicate how many characters have been detected from the Barcode Scanner module
-    while(character != CR)
-    {
-        // Remove the character from the buffer is the received character is a backspace character
-        if (character == BS)
-        {
-            if (length)
-            {
-                buffer_pointer--;
-                length--;
-                Barcode_Scanner_OutChar(BS);
-            }
-        }
-
-        // Otherwise, if there are more characters to be read, store them in the buffer
-        else if (length < buffer_size)
-        {
-            *buffer_pointer = character;
-            buffer_pointer++;
-            length++;
-            string_size++;
-        }
-        character = Barcode_Scanner_InChar();
-    }
-
-    *buffer_pointer = 0;
-
-    return string_size;
-}
-*/
 
 uint8_t Check_Barcode_Scanner_Command(char Barcode_Scanner_Buffer[], char *command_string)
 {

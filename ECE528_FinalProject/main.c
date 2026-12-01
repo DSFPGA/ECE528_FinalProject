@@ -17,7 +17,7 @@
  * @note For more information regarding the 8-Channel QTRX Sensor Array module,
  * refer to the product page: https://www.pololu.com/product/3672
  *
- * @author
+ * @author Dominic Sanqui
  *
  */
 
@@ -34,16 +34,24 @@
 #include "inc/Barcode_Scanner.h"
 
 
-
 // Initialize a global variable for Timer A1 to keep track of elapsed time in milliseconds
 static uint32_t Timer_A1_ms_elapsed = 0;
 
-// Create global variables to check if robot is in the process of turning
-uint8_t uint8_global_change_direction = 0;
-int int_global_direction_index = 0;
+// Buffer that contains all the directions the robot must follow
 enum_QR_Direction enum_Current_Direction[BUFFER_LENGTH];
 
+// Index to indicate which element (direction) in enum_Current_Direction to read
+int int_global_direction_index = 0;
 
+
+/* @brief Every 10 ms, check the reflectance sensor data and call the functions to move the robot
+ *
+ * Every 10 ms, read the data from the sensor array. The array data, buffer with all of the directions,
+ * and the buffer index are fed into the Check_QR_Instructions() function to move the robot
+ *
+ * @param N/A
+ *
+ */
 void Timer_A1_Periodic_Task(void)
 {
     //Increment Timer_A1_ms_elapsed by 1 every time the Timer A1 periodic interrupt occurs
@@ -65,15 +73,17 @@ void Timer_A1_Periodic_Task(void)
 }
 
 /**
- * @Converts the barcode into instructions for the robot to follow
+ * @brief Converts the barcode into instructions for the robot to follow
  *
  * There are 3 types of barcode commands: YELLOW, GREEN, and RED.
  * This function checks the command that was received.
  * Then, the array of instructions for the robot to follow is filled out
- * based on the command received. The list of the steps for the robot to
- * follow is shown in the presentation
+ * based on the command received.
  *
- * @param N/A
+ * @param Barcode_Scanner_Buffer - Buffer that the barcode will be written into
+ * @param enum_Current_Direction - Buffer that the function will write all
+ * of the directions into
+ * @param string_size - Checks the length of the Barcode_Scanner_Buffer
  *
  * @return length = This is the length of the buffer that holds
  * the instructions for the robot to follow
@@ -285,38 +295,6 @@ int Process_Barcode_Scanner_Command(char Barcode_Scanner_Buffer[], enum_QR_Direc
 return length;
 }
 
-/*
-void Process_Barcode_Scanner_Command(char Barcode_Scanner_Buffer[])
-{
-
-    if (Check_Barcode_Scanner_Command(Barcode_Scanner_Buffer, "RGB LED GREEN"))
-    {
-        LED2_Output(RGB_LED_GREEN);
-    }
-
-    else if (Check_Barcode_Scanner_Command(Barcode_Scanner_Buffer, "RGB LED BLUE"))
-    {
-        LED2_Output(RGB_LED_BLUE);
-    }
-
-    else if (Check_Barcode_Scanner_Command(Barcode_Scanner_Buffer, "RGB LED RED"))
-    {
-        LED2_Output(RGB_LED_RED);
-    }
-
-    else if (Check_Barcode_Scanner_Command(Barcode_Scanner_Buffer, "RGB LED OFF"))
-    {
-        LED2_Output(RGB_LED_OFF);
-    }
-
-    else
-    {
-        printf("Barcode Scanner Command Invalid!\n");
-    }
-
-}
-*/
-
 
 int main(void)
 {
@@ -436,30 +414,6 @@ int main(void)
     {
     }
 
-    /*
-    while(1)
-    {
-        int string_size = Barcode_Scanner_Read(Barcode_Scanner_Buffer, BARCODE_SCANNER_BUFFER_SIZE);
-
-        printf("Barcode Scanner Command: ");
-        for (int i = 0; i < string_size; i++)
-        {
-            printf("%c", Barcode_Scanner_Buffer[i]);
-        }
-        printf("\n");
-
-        Process_Barcode_Scanner_Command(Barcode_Scanner_Buffer);
-    }
-    */
-
 }
 
-/*
-void Chassis_Board_LEDs_Init(void)
-{
-    P8->SEL0 &= ~0xE1;
-    P8->SEL1 &= ~0xE1;
-    P8->OUT &= ~0xE1;
-    P8->DIR |= 0xE1;3
-}
-*/
+

@@ -11,7 +11,6 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
     uint8_t uint8_Change_Direction = 0;
     uint8_t uint8_adjust_robot = Reflectance_sensor_data;
 
-
     printf("Sensor Data = %02X\n", Reflectance_sensor_data);
 
     switch (enum_Direction)
@@ -183,7 +182,6 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
             Motor_Right(PWM_FAST, PWM_SLOW);
             uint8_Change_Direction = 0;
 
-            //if ((Reflectance_sensor_data == CENTER) | (Reflectance_sensor_data == CENTER_LEFT) | (Reflectance_sensor_data == CENTER_RIGHT))
             if ((Reflectance_sensor_data == CENTER) | (Reflectance_sensor_data == CENTER_LEFT))
             {
                 Motor_Stop();
