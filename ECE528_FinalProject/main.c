@@ -119,7 +119,16 @@ int Process_Barcode_Scanner_Command(char Barcode_Scanner_Buffer[], enum_QR_Direc
                 enum_Current_Direction[length] = FORWARD;
                 length++;
 
-                enum_Current_Direction[length] = T_INTERSECTION_LEFT;
+                enum_Current_Direction[length] = T_INTERSECTION_RIGHT;
+                length++;
+
+                enum_Current_Direction[length] = FORWARD;
+                length++;
+
+                enum_Current_Direction[length] = LEFT;
+                length++;
+
+                enum_Current_Direction[length] = FORWARD;
                 length++;
 
                 enum_Current_Direction[length] = FORWARD;
@@ -159,6 +168,12 @@ int Process_Barcode_Scanner_Command(char Barcode_Scanner_Buffer[], enum_QR_Direc
                 length++;
 
                 enum_Current_Direction[length] = T_INTERSECTION_RIGHT;
+                length++;
+
+                enum_Current_Direction[length] = FORWARD;
+                length++;
+
+                enum_Current_Direction[length] = LEFT;
                 length++;
 
                 enum_Current_Direction[length] = FORWARD;
@@ -395,6 +410,8 @@ int main(void)
             printf("Incorrect direction, ");
         }
     }
+
+    printf("\n");
 
     Clock_Delay1ms(2000);
 

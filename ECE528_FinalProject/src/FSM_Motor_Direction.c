@@ -1,20 +1,20 @@
 #include "../inc/FSM_Motor_Direction.h"
 
-/* Before robot moves, this function is called to check the position of the robot
- * If position of robot is correct, return 0 and continue moving
- * Otherwise, return 1 and it must correct itself
- *
- */
-
 uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sensor_data, uint8_t uint8_button_status)
 {
+    // Used to indicate if the robot stays in the same state or should change states
     uint8_t uint8_Change_Direction = 0;
+
+    // Used to prevent modification of the reflectance sensor data
     uint8_t uint8_adjust_robot = Reflectance_sensor_data;
 
+    // Used for debugging to check if sensor is reading correctly
     printf("Sensor Data = %02X\n", Reflectance_sensor_data);
 
     switch (enum_Direction)
     {
+
+        // Robot will continue to move forward until it detects a turn
         case FORWARD:
         {
             LED1_Output(RED_LED_OFF);
@@ -52,6 +52,7 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
         }
         break;
 
+        // Robot will turn left until it detects the center line to move forward
         case LEFT:
         {
             LED1_Output(RED_LED_OFF);
@@ -68,6 +69,7 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
         }
         break;
 
+        // Robot will turn right until it detects the center line to move forward
         case RIGHT:
         {
             LED1_Output(RED_LED_OFF);
@@ -84,6 +86,9 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
         }
         break;
 
+        // Robot will move forward until it detects a left turn.
+        // The robot will ignore the left turn and then change state to prepare
+        // for the next turn
         case IGNORE_LEFT:
         {
             LED1_Output(RED_LED_OFF);
@@ -120,6 +125,9 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
         }
         break;
 
+        // Robot will move forward until it detects a right turn.
+        // The robot will ignore the right turn and then change state to prepare
+        // for the next turn
         case IGNORE_RIGHT:
         {
             LED1_Output(RED_LED_OFF);
@@ -157,6 +165,7 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
         }
         break;
 
+        // At an intersection, robot will turn left until it detects the center line
         case T_INTERSECTION_LEFT:
         {
             LED1_Output(RED_LED_OFF);
@@ -174,6 +183,7 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
         }
         break;
 
+        // At an intersection, robot will turn right until it detects the center line
         case T_INTERSECTION_RIGHT:
         {
             LED1_Output(RED_LED_OFF);
@@ -191,6 +201,8 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
         }
         break;
 
+        // After barcode has been scanned, wait here until both push buttons have been pressed
+        // Once pressed, begin moving
         case START_OF_MAZE:
         {
             if (uint8_button_status == 0)
@@ -206,6 +218,7 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
         }
         break;
 
+        // Robot stays in this state to indicate it has finished
         case END_OF_MAZE:
         {
             LED1_Output(RED_LED_ON);
@@ -237,249 +250,3 @@ uint8_t Check_QR_Instructions(enum_QR_Direction enum_Current_Direction[], uint8_
 
     return int_direction_index;
 }
-
-/* When robot is not in position, this function will be called
- * to help it get back into position
- * This function should be used only when the robot was correctly placed
- * into the maze. Should not be used for extreme displacement
- *
- */
-/*
-void Correct_Robot_Position(uint8_t Current_State, uint8_t Reflectance_sensor_data, uint8_t uint8_position_correction_index)
-{
-
-    switch (Current_State)
-    {
-        case FORWARD:
-        {
-            LED1_Output(RED_LED_ON);
-            LED2_Output(RGB_LED_RED);
-            Motor_Backward(PWM_SUPER_SLOW, PWM_SUPER_SLOW);
-
-            if (Reflectance_sensor_data == CENTER)
-            {
-                return uint8_position_correction_index + 1;
-            }
-
-            else if (Reflectance_sensor_data == SLIGHTLY_LEFT)
-            {
-                return uint8_position_correction_index + 1;
-            }
-
-            else if (Reflectance_sensor_data == SLIGHTLY_RIGHT)
-            {
-                return uint8_position_correction_index + 1;
-            }
-
-            else if (Reflectance_sensor_data == FAR_LEFT)
-            {
-                return uint8_position_correction_index + 1;
-            }
-
-            else if (Reflectance_sensor_data == FAR_LEFT)
-            {
-                return uint8_position_correction_index + 1;
-            }
-
-            else
-            {
-                return uint8_position_correction_index;
-            }
-        }
-        break;
-
-
-        case LEFT:
-        {
-            Motor_
-
-        }
-        break;
-
-        case RIGHT:
-        {
-            if (Reflectance_sensor_data != CENTER)
-            {
-                LED1_Output(RED_LED_ON);
-                LED2_Output(RGB_LED_SKY_BLUE);
-                Motor_Right(PWM_SLOW, PWM_SUPER_SLOW);
-                uint8_Change_Direction = 0;
-            }
-
-            else
-            {
-                uint8_Change_Direction = 1;
-            }
-        }
-        break;
-
-        case IGNORE_LEFT:
-        {
-            if (Reflectance_sensor_data == CENTER)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_GREEN);
-                Motor_Forward(PWM_SLOW, PWM_SLOW);
-                uint8_Change_Direction = 0;
-            }
-
-            else if (Reflectance_sensor_data == SLIGHTLY_LEFT)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_YELLOW);
-                Motor_Forward(PWM_SLOW, PWM_SUPER_SLOW);
-                uint8_Change_Direction = 0;
-            }
-
-            else if (Reflectance_sensor_data == SLIGHTLY_RIGHT)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_PINK);
-                Motor_Forward(PWM_SUPER_SLOW, PWM_SLOW);
-                uint8_Change_Direction = 0;
-            }
-
-            else if (Reflectance_sensor_data == FAR_LEFT)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_WHITE);
-                Motor_Forward(PWM_SLOW, PWM_FAST);
-                uint8_Change_Direction = 0;
-            }
-
-            else if (Reflectance_sensor_data == FAR_LEFT)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_SKY_BLUE);
-                Motor_Forward(PWM_FAST, PWM_SLOW);
-                uint8_Change_Direction = 0;
-            }
-
-            else
-            {
-                if (Reflectance_sensor_data == CENTER)
-                {
-                    uint8_Change_Direction = 1;
-                }
-
-                else
-                {
-                    LED1_Output(RED_LED_OFF);
-                    LED2_Output(RGB_LED_GREEN);
-                    Motor_Forward(PWM_SLOW, PWM_SLOW);
-                    uint8_Change_Direction = 0;
-                }
-            }
-        }
-        break;
-
-        case IGNORE_RIGHT:
-        {
-            if (Reflectance_sensor_data == CENTER)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_GREEN);
-                Motor_Forward(PWM_SLOW, PWM_SLOW);
-                uint8_Change_Direction = 0;
-            }
-
-            else if (Reflectance_sensor_data == SLIGHTLY_LEFT)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_YELLOW);
-                Motor_Forward(PWM_SLOW, PWM_SUPER_SLOW);
-                uint8_Change_Direction = 0;
-            }
-
-            else if (Reflectance_sensor_data == SLIGHTLY_RIGHT)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_PINK);
-                Motor_Forward(PWM_SUPER_SLOW, PWM_SLOW);
-                uint8_Change_Direction = 0;
-            }
-
-            else if (Reflectance_sensor_data == FAR_LEFT)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_WHITE);
-                Motor_Forward(PWM_SLOW, PWM_FAST);
-                uint8_Change_Direction = 0;
-            }
-
-            else if (Reflectance_sensor_data == FAR_LEFT)
-            {
-                LED1_Output(RED_LED_OFF);
-                LED2_Output(RGB_LED_SKY_BLUE);
-                Motor_Forward(PWM_FAST, PWM_SLOW);
-                uint8_Change_Direction = 0;
-            }
-
-            else
-            {
-                if (Reflectance_sensor_data == CENTER)
-                {
-                    uint8_Change_Direction = 1;
-                }
-
-                    else
-                    {
-                        LED1_Output(RED_LED_OFF);
-                        LED2_Output(RGB_LED_GREEN);
-                        Motor_Forward(PWM_SLOW, PWM_SLOW);
-                        uint8_Change_Direction = 1;
-                    }
-                }
-            }
-            break;
-
-            case T_INTERSECTION_LEFT:
-            {
-                if (Reflectance_sensor_data != CENTER)
-                {
-                    LED1_Output(RED_LED_ON);
-                    LED2_Output(RGB_LED_WHITE);
-                    Motor_Left(PWM_SUPER_SLOW, PWM_SLOW);
-                    uint8_Change_Direction = 0;
-                }
-
-                else
-                {
-                    uint8_Change_Direction = 1;
-                }
-
-            }
-            break;
-
-            case T_INTERSECTION_RIGHT:
-            {
-                if (Reflectance_sensor_data != CENTER)
-                {
-                    LED1_Output(RED_LED_ON);
-                    LED2_Output(RGB_LED_SKY_BLUE);
-                    Motor_Right(PWM_SLOW, PWM_SUPER_SLOW);
-                    uint8_Change_Direction = 0;
-                }
-
-                else
-                {
-                    uint8_Change_Direction = 1;
-                }
-            }
-            break;
-
-            case END_OF_MAZE:
-            {
-                LED1_Output(RED_LED_ON);
-                LED2_Output(RGB_LED_GREEN);
-                Motor_Stop();
-                uint8_Change_Direction = 0;
-            }
-            break;
-        }
-
-    }
-
-}
-*/
-
