@@ -185,12 +185,6 @@ int Process_Barcode_Scanner_Command(char Barcode_Scanner_Buffer[], enum_QR_Direc
                 enum_Current_Direction[length] = FORWARD;
                 length++;
 
-                enum_Current_Direction[length] = LEFT;
-                length++;
-
-                enum_Current_Direction[length] = FORWARD;
-                length++;
-
                 enum_Current_Direction[length] = RIGHT;
                 length++;
 

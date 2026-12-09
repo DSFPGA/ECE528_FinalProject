@@ -99,6 +99,7 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
             if (Reflectance_sensor_data == LEFT_TURN)
             {
                 Motor_Forward(PWM_SLOW, PWM_SLOW);
+                Clock_Delay1ms(500);
                 uint8_Change_Direction = 1;
             }
 
@@ -139,6 +140,7 @@ uint8_t Check_Position(enum_QR_Direction enum_Direction, uint8_t Reflectance_sen
             if ((Reflectance_sensor_data == RIGHT_TURN) | (Reflectance_sensor_data == RIGHT_TURN_2))
             {
                 Motor_Forward(PWM_SLOW, PWM_SLOW);
+                Clock_Delay1ms(500);
                 uint8_Change_Direction = 1;
             }
 
